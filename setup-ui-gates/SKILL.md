@@ -53,6 +53,6 @@ Run all gates against the built preview; prove at least one gate turns **red** o
 
 - Register the gate script in `package.json` (and existing `predeploy`, or optional GitHub Actions/CI if used; wire in one place so browser gates run once, and keep them out of `Stop` hooks).
 - Add one single-line pointer in `AGENTS.md` (and `CODING_STANDARDS.md` if present) naming the gate command and fail-closed `CLS = 0` threshold.
-- If `.agents/skills/verify-*/` exists, add or update a feature entry using its 4 headings (`Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`); otherwise point to `/create-verification-skill` and `/setup-design-lint`.
+- If `.agents/skills/verify-*/` exists, add or update a feature entry using its 4 headings (`Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`); otherwise point to `/create-verification-skill` and `/setup-design-rules`.
 
 **Completion criterion:** `git status` holds only clean gate scripts, package scripts, and pointers with zero skipped or weakened assertions.
