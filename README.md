@@ -26,6 +26,7 @@ npx skills add Zby9999/skills --skill setup-ui-gates --skill setup-design-rules
 | [`eval-driven-optimize`](eval-driven-optimize/SKILL.md) | Explicit (`/eval-driven-optimize` / `$eval-driven-optimize`) | Iteratively improves a target using explicit baselines, deterministic evaluations, single-variable hill-climbing, and non-regression guardrails. |
 | [`read-paper-roughly`](read-paper-roughly/SKILL.md) | Auto / Explicit | Rapidly assesses an academic paper's core problem, research value, relevance to your goal, and highest-value sections. |
 | [`paper-to-bilingual-html`](paper-to-bilingual-html/SKILL.md) | Auto / Explicit | Turns a full academic PDF into an unabridged paragraph-by-paragraph English–Chinese side-by-side HTML edition with cropped figures and tables. |
+| [`glass-ascii-3d`](glass-ascii-3d/SKILL.md) | Auto / Explicit | Build, tune, and bake Three.js scenes with glass cubes, sparkling ASCII, and film-graded subjects. |
 
 ## Recommended Order for Web Projects
 
