@@ -56,7 +56,7 @@ Replace output directories atomically only after render and encode both succeed.
 
 ## Coarse-to-fine binary packing (`.pack`) and progressive streaming
 
-Fetching 120 to 180 individual AVIFs swamps browser connection queues and causes blank frames on first scroll. Pack each entrance folder into a single content-hashed binary (`<name>.<sha256-10>.pack`) before dev and build:
+Fetching 120 to 180 individual AVIFs swamps browser connection queues and causes blank frames on first scroll. Pack each entrance folder into a single content-hashed binary (`<name>.<sha256-10>.pack`) before dev and build using the vendored CLI [`scripts/pack-entrances.mjs`](../scripts/pack-entrances.mjs) and pair it with [`scripts/baked-frames.ts`](../scripts/baked-frames.ts) (streamed pack store) and [`scripts/baked-picture.ts`](../scripts/baked-picture.ts) (live 24fps WebGL grain canvas):
 
 - **Binary layout:** `[4-byte uint32LE headerLen][UTF-8 JSON {"f":[[frameIdx, byteLen], ...]}][concatenated AVIF bytes]`.
 - **Progressive frame ordering:**

@@ -60,6 +60,6 @@ Follow the stages in order. Stop for human review at the end of Stage 2 before m
 
 - Load only the specific reference file covering the user's question (`visual-system.md`, `asset-prep.md`, `workbench-contract.md`, `bake-and-playback.md`, or `derivatives.md`) and translate the mechanisms into plain, cause-and-effect language tailored to someone unfamiliar with 3D graphics or web video engineering.
 
-## Optional worked examples (on-demand only)
+## Optional patterns and vendored scripts (on-demand only)
 
-- When working in a repository that includes existing shipped scenes and you want a concrete code reference for a specific pattern (converging ring, picture-in-lens surgery, procedural Blender architecture, orbital docking, articulated vehicle transformation, or coarse-to-fine baking), load [`references/case-studies.md`](references/case-studies.md) to locate the matching single scene. Do not load it by default for every request, and never copy scene-specific parameters blindly onto a new subject.
+- Load [`references/patterns.md`](references/patterns.md) only when you need a concrete recipe for a recurring scene pattern (sector-periodic glass rings, surgical Blender picture-in-lens passes, multi-phase flow continuity, rolling camera locks, articulated glTF transforms) or when adopting the vendored packing/playback modules in [`scripts/`](scripts/pack-entrances.mjs). Do not load it by default for every request, and never copy scene-specific parameters onto a new subject.
