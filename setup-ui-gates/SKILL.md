@@ -1,58 +1,54 @@
 ---
 name: setup-ui-gates
-description: "Install permanent, fail-closed browser physics gates into a web repo."
+description: "Install or re-audit fail-closed browser physics gates in a web repo."
 disable-model-invocation: true
 ---
 
 # Setup UI Reality Gates
 
-Turn universal web UI invariants into permanent, fail-closed scripts owned by the repo. Read [`RECIPES.md`](RECIPES.md) in Step 2 for exact launch, CDP, and sampling recipes.
+Install or re-audit permanent, **fail-closed** browser physics gates owned by the repo. Consult [`RECIPES.md`](RECIPES.md) by branch for launch headers, direct endpoints, HMR **perturbation**, **mutant** fixtures, and **triage** rules.
 
-## 1. Interview the repo
+## 1. Inventory & scope gate
 
-Inspect `package.json`, build configs, and source directly:
+Inspect `package.json`, build/dev configs, HTML shells, stylesheets, and source directly:
 
-- **Stack & commands**: package manager, framework, production build, local preview/start, readiness route, and test runner.
-- **Surfaces & capabilities**: primary routes, breakpoints (`390px`, `1440px`), main flows, themes (`light`/`dark`/`system`), declared webfonts (and whether any display font is inlined or preloaded), inline loading skeletons, overlays/menus, persisted UI state, and `prefers-reduced-motion`. Skip only genuinely absent capabilities and log each omission.
-- **Existing harnesses**: extend existing browser scripts and `.agents/skills/verify-*/` rather than duplicating them.
+- **Stack & commands**: package manager, framework, production build, preview/start command, dev command, readiness routes, breakpoints (`390px`, `1440px`), and test runner.
+- **Scope gate (decoupled from current optimization)**: record source evidence for all 5 capabilities:
+  1. `custom-webfont`: any `@font-face` or custom webfont import in source (activates font **trajectory** and **preload scanner** gates whether or not preloading/inlining exists yet; list any secondary non-critical `swap` fonts explicitly).
+  2. `inline-skeleton`: inline HTML loading shell/skeleton handed off on mount.
+  3. `multi-theme`: `light`/`dark`/`system` or multi-theme tokens/attributes.
+  4. `persisted-ui-state`: stored theme, sidebar, locale, or view state restored across reload.
+  5. `dev-hmr`: local dev server supporting live CSS HMR.
+- **Existing harnesses & ownership**: locate existing browser scripts, `.agents/skills/verify-*/`, and any repo-local `.agents/skills/setup-ui-gates/` shadowing this global skill.
 
-**Completion criterion:** clean build and preview succeed locally; every capability above is cited from source.
+**Completion criterion:** production build and local preview return HTTP `200`; all 5 **scope gate** verdicts carry source citations; existing harnesses, `verify-*/`, and any shadowing directory are inventoried.
 
-## 2. Install four permanent browser gates
+## 2. Install four fail-closed gates across the lifecycle matrix
 
-Run deterministic, fail-closed scripts against the **production build** (build once, preview on a free `127.0.0.1` port, exit non-zero on any failed assertion, console/page error, or missing metric). Run Gate 1 first.
+Consult [`RECIPES.md`](RECIPES.md) (*Launch & production-parity cache headers*, *Direct endpoints, trajectory & witness schema*, *Dev CSS HMR perturbation*, *Quarantine triage & CI promotion*). Run Gate 1 first. Every gate emits structured JSON with a non-empty **witness** (`sampledNodes > 0`, `framesSampled > 0`, or source-cited `omitted` witness) and exits non-zero on assertion failure, missing metric, `vacuous_guard` zero-sample hit, `pageerror`, or `console.error`.
 
-1. **Cold Slow-4G layout, loading & visual continuity (`layout` / `loading`)**:
-   - **Tier 1 (universal, every web app)**:
-     - **Cold Slow-4G stability**: CDP Slow 4G with cache disabled at `390px` and `1440px`; `PerformanceObserver` (`layout-shift`, `buffered: true`, `!hadRecentInput`) across the page and same-origin iframes; require `CLS = 0` across cold load, font swap, and primary flows.
-     - **Anti-flash & double-buffered handoff**: warm cache in each non-default theme and persisted UI state, reload from `waitUntil: "commit"` with per-frame `rAF` sampling until hydration settles; require zero blank-frame gaps across client takeover and identical theme attribute, `backgroundColor`, `color`, and persisted state from first paint to settled.
-     - **Structural anchor stability**: compare `getBoundingClientRect()` of persistent structural anchors (header, rail, primary heading) from first paint to settled within a `<= 1px` cross-OS tolerance band.
-     - **Platform font proof & warm zero-FOUT**: when custom webfonts are declared, prove real custom glyph rendering after `document.fonts.ready` via CDP `CSS.getPlatformFontsForNode` (`isCustomFont: true`), and require zero unloaded `document.fonts` on warm `page.reload()`. Allow cold body fonts to render with metric-matched fallbacks (`size-adjust` + `font-display: swap`/`optional`) while holding `CLS = 0`.
-   - **Tier 2 (enable only when Step 1 detects the capability)**:
-     - **Pixel-locked inline skeleton**: hold slow media with a `page.route` hermetic barrier and assert `shell` and card rects hold zero drift across `shell -> first mount -> settled` with zero blank-frame gaps.
-     - **Inlined/preloaded display font**: hold secondary fonts with `page.route` and assert the display font is `loaded` from frame 1 with `Range.getBoundingClientRect().width` stable within `<= 1px`.
-   - Fix root causes (or hand off to `fix-layout-shift`) rather than loosening any gate.
-2. **Throttled interaction & paint (`performance`)**:
-   - CDP `4x` CPU throttling + Slow 4G; drive primary interactive flow and report nearest-rank `p95`/`p99` latency, `LCP`, `CLS`, Long Animation Frames (`LoAF`), and headless Chromium's `60 Hz` `requestAnimationFrame` ceiling.
-3. **Multi-theme, state & optical geometry (`control-states`)**:
-   - Exercise supported themes plus consecutive `emulateMedia` flips verifying all primary surfaces re-theme on the same frame.
-   - Assert resolved CSS tokens via `getComputedStyle` across `rest`, `hover`, `focus-visible`, `active`/`pressed`, and `disabled` (check target values, not merely pairwise inequality).
-   - Assert sibling icon center spread `< 0.5px`, zero `boundingBox` jitter across state/label changes (sampling every animation frame during drags or transitions so mid-motion flicker cannot hide), `scrollWidth <= clientWidth`, and floating menus inside viewport bounds.
-4. **Keyboard & focus loop (`keyboard`)**:
-   - Full `Tab` traversal asserting explicit primary controls in order (derive expected stops from user-facing controls, not current DOM tabbability) with visible `:focus-visible` rings and zero layout shift, `Escape` dismissal restoring trigger focus, and `prefers-reduced-motion: reduce`.
+1. **Layout, font trajectory & lifecycle matrix (`layout` / `loading`)**:
+   - **`cold`** (empty cache, Slow 4G at `390px` and `1440px`): enforce `CLS = 0` across main document and same-origin iframes plus structural anchor `getBoundingClientRect()` drift `<= 1px` independently of inline glyph stability. When `custom-webfont` is active, verify raw HTTP `<head>` **preload scanner** reachability plus continuous **trajectory** from `waitUntil: "commit"` through settled (`Range.getBoundingClientRect().width` `deltaWidthPx <= 1` and high-frequency CDP `CSS.getPlatformFontsForNode(t)` with `fallbackWindowMs === 0` for primary custom fonts; logged secondary `swap` fonts still sample `Range.width(t)` and report `fallbackWindowMs`). When `inline-skeleton` is active, hold slow media behind a `page.route` barrier and assert zero rect drift and zero blank-frame gaps across `shell -> mount -> settled`.
+   - **`warm`** (production-parity cache headers, cache enabled): warm each active non-default theme and persisted state, reload from `waitUntil: "commit"`, and assert zero blank-frame gaps, zero unloaded `document.fonts`, and constant theme attribute, `backgroundColor`, `color`, anchor rects (`<= 1px`), and persisted state from first paint to settled.
+   - **`dev-hmr`** (when `dev-hmr` is active): run `>= 3` reversible CSS **perturbation** rounds on a real app stylesheet, restoring the file in `finally`, asserting zero stylesheet gap, zero `@font-face` rebuild fallback frames, and zero redundant `.woff2` refetches.
+2. **Throttled interaction & paint (`performance`)**: CDP `4x` CPU + Slow 4G driving primary interactive flows; report nearest-rank `p95`/`p99`, `LCP`, `CLS = 0`, `LoAF`, and headless Chromium's `60 Hz` `rAF` ceiling.
+3. **Multi-theme, states & optical geometry (`control-states`)**: consecutive `emulateMedia` flips committing primary surfaces on the same frame; resolved `getComputedStyle` tokens across `rest`, `hover`, `focus-visible`, `active`/`pressed`, and `disabled`; sibling icon center spread `< 0.5px`; zero `boundingBox` jitter across state/label transitions; `scrollWidth <= clientWidth`; floating overlays within viewport bounds.
+4. **Keyboard & focus loop (`keyboard`)**: full `Tab`/`Shift+Tab` traversal verifying user-facing primary controls in order with visible `:focus-visible` rings and `CLS = 0`, `Escape` focus restoration, and `prefers-reduced-motion: reduce`.
+5. **Triage**: classify every instability strictly — fix root cause or leave red for `product race`; encode explicit assertions for `surface contract`; quarantine with written root cause and exit criteria only for proven `harness flake`.
 
-**Completion criterion:** every applicable Tier 1 and Tier 2 gate uses stable accessible/data selectors and runs from one `package.json` command (e.g. `test:ui:gates`).
+**Completion criterion:** production gates (`cold`, `warm`, `performance`, `control-states`, `keyboard`) run strictly against the built preview via one `package.json` command (e.g. `test:ui:gates`), `dev-hmr` runs via a separate local script or opt-in `--dev-hmr` flag, every gate outputs a valid non-empty or source-cited `omitted` **witness**, and zero `product race` failures sit in quarantine.
 
-## 3. Prove red-to-green on the built app
+## 3. Prove per-invariant mutants red-to-green
 
-Run all gates against the built preview; prove at least one gate turns **red** on a temporary fault, revert it, confirm **green** (`exit 0`), and kill every preview server and browser process.
+Consult [`RECIPES.md#per-invariant-directed-mutants`](RECIPES.md#per-invariant-directed-mutants). Build independent loopback HTTP **mutant** fixtures (keeping product source clean) for every enabled invariant and `vacuous_guard`, including a `CLS = 0` missing-preload cold FOUT **mutant** when `custom-webfont` is active and a `dev-hmr` gap/rebuild **mutant** when `dev-hmr` is active. Prove each **mutant** turns its target gate **red**, confirm the clean build passes **green** (`exit 0`), and close every server and browser in `finally`.
 
-**Completion criterion:** clean build exits `0`, red-to-green proven, zero leftover processes or temporary edits.
+**Completion criterion:** every enabled invariant and `vacuous_guard` has a repeatable **mutant** red-to-green proof, the clean build exits `0`, and zero background processes or stylesheet edits remain.
 
-## 4. Wire into repository discovery
+## 4. Wire discovery & non-shadowing handoff
 
-- Register the gate script in `package.json` (and existing `predeploy`, or optional GitHub Actions/CI if used; wire in one place so browser gates run once, and keep them out of `Stop` hooks).
-- Add one single-line pointer in `AGENTS.md` (and `CODING_STANDARDS.md` if present) naming the gate command and fail-closed `CLS = 0` threshold.
-- If `.agents/skills/verify-*/` exists, add or update a feature entry using its 4 headings (`Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`); otherwise point to `/create-verification-skill` and `/setup-design-rules`.
+- Register production `test:ui:gates` and **mutant** tests in one place (`package.json` and existing `predeploy`, or optional GitHub Actions/CI if used); keep `dev-hmr` in its own local script (or dedicated dev job) and keep browser gates out of `Stop` hooks.
+- Add one single-line context pointer in `AGENTS.md` (and `CODING_STANDARDS.md` if present) naming the gate command, direct endpoints (`CLS = 0`, font **trajectory**, **witness**), and `verify-*` entry if present.
+- When `.agents/skills/verify-*/` exists, add or update its `ui-gates` feature entry using its 4 headings (`Sub-features`, `How to get to it (user POV)`, `Driving it with <harness>`, `Gotchas`); otherwise point to `/create-verification-skill` and `/setup-design-rules`.
+- Never create a repo-local `.agents/skills/setup-ui-gates/` directory that shadows this global skill; place repo-specific runbooks in `.agents/skills/verify-*/` (or `AGENTS.md` + script `--help`). When Step 1 finds a legacy local `.agents/skills/setup-ui-gates/`, migrate its repo-specific ops notes into `verify-*/` (or project docs) and remove the shadowing directory.
 
-**Completion criterion:** `git status` holds only clean gate scripts, package scripts, and pointers with zero skipped or weakened assertions.
+**Completion criterion:** `git status` holds only clean gate scripts, **mutant** tests, single-point wiring, and pointers; zero repo-local `.agents/skills/setup-ui-gates/` directories exist; every documented command exits `0`.
